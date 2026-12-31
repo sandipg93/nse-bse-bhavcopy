@@ -1,0 +1,26 @@
+name: Daily NSE BSE Bhavcopy
+
+on:
+  schedule:
+    # 13:45 UTC = 7:15 PM IST (Monday to Friday)
+    - cron: '45 13 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-bhavcopy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python download.py
+      - run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update Bhavcopy $(date +%Y-%m-%d)" && git push)
